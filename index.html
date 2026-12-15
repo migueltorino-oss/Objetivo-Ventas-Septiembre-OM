@@ -36,7 +36,7 @@ button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-var C={"s":"AYwPKwXRrJnp4EVP+1QdDA==","n":600000,"v":[{"f":"v-general.bin","k":"XpdU2VFS0z/GeJGmWQMJqMn36beTWJGi9B9MDrxpgMDeYS/FSYJeoYY+kbs99V4TVcGgom1i1mt32usL"},{"f":"v-juan.bin","k":"Ctr5ak4JEWMw3lxULk74lwF0mf1/fJpyQyzMDpy4W1cF0ZRN5QjC8Tg6QregtD9q797XEh7c2N5Nib3F"},{"f":"v-flor.bin","k":"lwAOU+F9NTdJSLMHRrg0KRRmMppg9uwqMnArEiBBlxLpwsbU9FDN9+mHE7w1MpFIiKuV4CaHxT/BlCA0"},{"f":"v-luci.bin","k":"l0GiXg3RHToxAwdEgSnMw3Qyef5hOWL0Ni+MgV1+wzF+al+/I/c2qshfipjxkbufHGL6RdsWbu/P/fMW"}]},KEY='objventas-clave';
+var C={"s":"zmSnJ9iRCyh2ZVGpGZf+UA==","n":600000,"v":[{"f":"v-general.bin","k":"D03E7tu/t6yhR8vTwCmjGmZipaT9tRm3Y3gnbkZirU20TalnY43yva6MnGmFjRAbXGt1pyu5wsTlfLWB"},{"f":"v-juan.bin","k":"svoyhv5/l4eBnDzhpokrs7gsDI33dOOAUmxjzXdNdhmkM2TydWWgXV3P9ZRvgmo4SPoBGQPl5YuS0FEw"},{"f":"v-flor.bin","k":"KqlsUYggzCAqV7DAa1SHbD/qwcecBp9OJhUStx5frux83rmOT/8c8VBfJ0mdKQ+8sXI93fRVeMkwfRQw"},{"f":"v-luci.bin","k":"AjgVtsAIeK08LWnb5vo69mB+cPevj0K7fQe7M++3Nvm+T2DNvkV7FjVqyBF+Ahk/KIhxxo4IgN/uGuM5"}]},KEY='objventas-clave';
 var $=function(i){return document.getElementById(i);};
 function msg(t,e){$('m').textContent=t;$('m').className=e?'e':'';}
 function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
@@ -45,7 +45,7 @@ async function entrar(clave,guardada){
  $('b').disabled=true; msg('Verificando…');
  try{
   if(!window.crypto||!crypto.subtle||!window.DecompressionStream) throw new Error('Este navegador es muy viejo para abrir el tablero. Actualizalo o probá con Chrome.');
-  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave.toLowerCase().replace(/[\s-]/g,'')),'PBKDF2',false,['deriveKey']);
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave.toLowerCase().replace(/[\s.-]/g,'')),'PBKDF2',false,['deriveKey']);
   var kek=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(C.s),iterations:C.n},base,{name:'AES-GCM',length:256},false,['decrypt']);
   var v=null,raw=null;
   for(var i=0;i<C.v.length&&!raw;i++){try{raw=await abrir(b64(C.v[i].k),kek);v=C.v[i];}catch(e){}}
