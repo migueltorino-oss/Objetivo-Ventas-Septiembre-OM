@@ -36,7 +36,7 @@ button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 (function(){
-var C={"s":"OGtdUFNupomunax1zHB1ag==","n":600000,"v":[{"f":"v-general.bin","k":"YirGShoqh9GciJjjyLI8Bg7pwdtnh0wHfZy2L6dZA3PgaLl32r/jqdNSH9SPqZazL6HXta05uXFDtPF2"},{"f":"v-juan.bin","k":"4AHPhsAEAIxrcj0SOqfuiITOYJux2yquda75i9mExtU2APg8mfO00747/XBbIPWa4tj4RSdFZVWjrMiQ"},{"f":"v-flor.bin","k":"kJIs4uPb6I0diIQ/Byc0xzAD/RTvrzCE0m1MlehIyUCnv0O3NQ2cp3nGo1w8z2+u2V8bomO9emUbO6EK"},{"f":"v-luci.bin","k":"0y9vzJw0fYjQaa3yZRJFrbbwdy443H/wkcF6wYU2wY6A0zPCZdSc01Pqp5keEh7pBAp3x4ih4qtB9n4z"}]},KEY='objventas-clave';
+var C={"s":"IeujGKvdmnaFlkexbBTo3A==","n":600000,"v":[{"f":"v-general.bin","k":"plB3T37Z8FKYCc6is6CzH0q3wl/+uxq4qJLeR5yDMvgVRdcB2C47/9BWa1rRSyKhuD+sUv/dDTYcc0rt"},{"f":"v-juan.bin","k":"JUrmXCfO03tT6zR3fysECucDDPnaw31IUgjJ/ZJQaRtOiGNqwUzyzqhZSaXRDnr7M5sl5YD3UeOH6c0C"},{"f":"v-flor.bin","k":"tdCYe4Ts8fSMt5vbeLQ4oq9sP2nQyoT69I37kbn+7+G5H/V24x70YUVgWeDVEF7bdJfMHMO+AZrrQNC7"},{"f":"v-luci.bin","k":"Jkw20+hzwKe2gD2rrPFPRhUIYChqN4jDW+juYwp+IwxYb4y8Cg39GApDtO82C06kjEB6A6IdSMMF3k0F"}]},KEY='objventas-clave';
 var $=function(i){return document.getElementById(i);};
 function msg(t,e){$('m').textContent=t;$('m').className=e?'e':'';}
 function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
@@ -45,13 +45,15 @@ async function entrar(clave,guardada){
  $('b').disabled=true; msg('Verificando…');
  try{
   if(!window.crypto||!crypto.subtle||!window.DecompressionStream) throw new Error('Este navegador es muy viejo para abrir el tablero. Actualizalo o probá con Chrome.');
+  // el navegador puede tener guardado un login viejo: se pide siempre la configuración publicada
+  try{var h=await(await fetch('./?t='+Date.now(),{cache:'no-store'})).text(),mc=h.match(/var C=({.*?}),KEY=/);if(mc)C=JSON.parse(mc[1]);}catch(e){}
   var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave.toLowerCase().replace(/[\s.-]/g,'')),'PBKDF2',false,['deriveKey']);
   var kek=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(C.s),iterations:C.n},base,{name:'AES-GCM',length:256},false,['decrypt']);
   var v=null,raw=null;
   for(var i=0;i<C.v.length&&!raw;i++){try{raw=await abrir(b64(C.v[i].k),kek);v=C.v[i];}catch(e){}}
   if(!raw){if(guardada)try{localStorage.removeItem(KEY);}catch(e){} throw new Error(guardada?'La contraseña cambió. Ingresá la nueva.':'Contraseña incorrecta.');}
   msg('Cargando el tablero…');
-  var r=await fetch(v.f+'?v='+encodeURIComponent(C.s.slice(0,12)),{cache:'no-cache'}); if(!r.ok) throw new Error('No se pudo bajar el tablero. Probá de nuevo en un minuto.');
+  var r=await fetch(v.f+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('No se pudo bajar el tablero. Probá de nuevo en un minuto.');
   var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),gz;
   try{gz=await abrir(new Uint8Array(await r.arrayBuffer()),k);}catch(e){throw new Error('El tablero se está actualizando. Recargá la página en un minuto.');}
   var html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
